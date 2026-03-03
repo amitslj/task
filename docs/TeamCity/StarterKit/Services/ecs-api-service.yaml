@@ -1,0 +1,252 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: An example CloudFormation template for Fargate.
+
+########
+# NOTE #
+########
+# This Service will not work out the of the box, and should be taken as an example of how another United member created a working function.
+# Dependencies include:
+  # Having an existing Load balancer with listeners
+  # Having already created an ECS Cluster
+  # Having SSM parameters to source parameters
+  # Overriding the appropriate parameters
+  # Creating and Importing an IAM Role and security group for the Task
+  # Having the image stored in United Arifactory or GitHub for retrival
+
+Parameters:
+
+## Static Values ##
+  AppCI:
+    Type: String
+    Default: cbj
+
+  DataDogApiKey:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/datadog/apikey
+
+## VPC Information ##
+  VpcId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>
+    Default: /cbj/aws-env/VpcId
+  SubnetA:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetA
+  SubnetB:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetB
+  SubnetC:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetC
+
+## Overridden Parameters ## 
+  ServiceName:
+    Type: String
+  RoutingRulePath:
+    Type: String
+  ImagePath:
+    Type: String 
+  DesiredCount:
+    Type: String
+  TaskDefinitionCPU:
+    Type: String
+  TaskDefinitionMemory:
+    Type: String
+  TaskDefinitionPortMapping:
+    Type: String
+  LoadBalancerPriority:
+    Type: String
+  AppEnv:
+    Type: String
+    AllowedValues:
+      - dev
+      - qa
+      - stg
+      - prd
+
+## Tags ## 
+  RiskDataClass:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RiskDataClass
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/MaintenanceWindow
+  InternalExternal:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/InternalExternal
+  SLALevel:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/SLALevel
+  ApplicationContactDL:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/AppContactDL
+  RegulatoryControls:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RegulatoryControl
+
+Resources:
+  TaskDefintion:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Cpu: !Sub ${TaskDefinitionCPU}
+      RequiresCompatibilities:
+        - FARGATE
+      Family: !Sub ${AppCI}-${ServiceName}
+      NetworkMode: awsvpc
+      Memory: !Sub ${TaskDefinitionMemory}
+      ExecutionRoleArn: 
+        Fn::ImportValue: !Sub ${AppCI}-ecs-execution-role
+      TaskRoleArn: 
+        Fn::ImportValue: !Sub ${AppCI}-ecs-task-role
+      ContainerDefinitions:
+
+        - Name: !Sub ${AppCI}-${ServiceName}
+          Image: !Sub ${ImagePath}
+          PortMappings:
+            - ContainerPort: !Sub ${TaskDefinitionPortMapping}
+          Environment:
+            - Name: AWS_REGION
+              Value: !Sub ${AWS::Region}
+          LogConfiguration:
+            LogDriver: awsfirelens
+            Options:
+              Name: datadog
+              apiKey: !Ref DataDogApiKey
+              dd_service: !Sub ${AppCI}-${ServiceName}
+              dd_source: !Sub ${AppCI}-${ServiceName}
+              dd_tags: !Sub ApplicationCI:${AppCI}, Env:${AppEnv}
+              TLS: 'on'
+              provider: ecs
+
+        - Name: !Sub ${AppCI}-datadog-agent
+          Image: artifactory.ual.com:443/v-docker/datadog/agent:latest
+          Essential: true
+          Environment:
+            - Name: DD_API_KEY
+              Value: !Ref DataDogApiKey
+            - Name: ECS_FARGATE
+              Value: 'true'
+            - Name: DD_SITE
+              Value: "datadoghq.com"
+
+        - Name: log_router
+          Image: artifactory.ual.com:443/v-docker/amazon/aws-for-fluent-bit:latest
+          Essential: true
+          FirelensConfiguration:
+            Type: fluentbit
+            Options:
+              enable-ecs-log-metadata: "true"
+          MemoryReservation: 50
+
+      Tags:
+        - Key: env
+          Value: !Ref 'AppEnv'
+        - Key: ApplicationCI
+          Value: !Ref 'AppCI'
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+
+  Service:
+    Type: AWS::ECS::Service
+    Properties:
+      Cluster: 
+        Fn::ImportValue: !Sub ${AppCI}-ecs-cluster
+      DesiredCount: !Sub ${DesiredCount}
+      LoadBalancers:
+        - ContainerName: !Sub ${AppCI}-${ServiceName}
+          ContainerPort: 3000
+          TargetGroupArn: !Ref 'TargetGroup'
+      NetworkConfiguration:
+        AwsVpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups: 
+            - Fn::ImportValue: !Sub ${AppCI}-ecs-service-security-group
+          Subnets:
+            - !Ref 'SubnetA'
+            - !Ref 'SubnetB'
+            - !Ref 'SubnetC'
+      LaunchType: FARGATE
+      ServiceName: !Ref ServiceName
+      TaskDefinition: !Ref TaskDefintion
+      PropagateTags: SERVICE
+      Tags:
+        - Key: env
+          Value: !Ref 'AppEnv'
+        - Key: ApplicationCI
+          Value: !Ref 'AppCI'
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${AppCI}-${ServiceName}-Target-Group
+      Port: 3000
+      Protocol: HTTP
+      TargetType: ip
+      VpcId: !Ref VpcId
+      HealthCheckPath: /healthz
+      HealthCheckPort: "3000"
+      Tags:
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+
+  ApiHttpListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref TargetGroup
+      Conditions:
+        - Field: path-pattern
+          Values: 
+            - !Sub "/${RoutingRulePath}*"
+      ListenerArn: 
+        Fn::ImportValue: !Sub ${AppCI}-elb-http-listener
+      Priority: !Ref LoadBalancerPriority
+
+  # ApiHttpsListenerRule:
+  #   Type: AWS::ElasticLoadBalancingV2::ListenerRule
+  #   Properties:
+  #     Actions:
+  #       - Type: forward
+  #         TargetGroupArn: !Ref TargetGroup
+  #     Conditions:
+  #       - Field: path-pattern
+  #         Values: 
+  #           - !Sub "/${RoutingRulePath}*"
+  #     ListenerArn: 
+  #       Fn::ImportValue: !Sub ${AppCI}-elb-https-listener
+      
+  #     Priority: !Ref LoadBalancerPriority

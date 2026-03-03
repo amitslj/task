@@ -1,0 +1,1 @@
+# Starter Kit Location for the Teamcity Builds

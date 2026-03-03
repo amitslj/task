@@ -1,0 +1,73 @@
+---
+name: 💡 Harness CI Templates Feature Request
+description: Suggest an idea to help us improve Harness Standardized CI [Dotnet, NodeJS and Java] Templates.
+title: "[Harness CI Template Feature Request]: "
+labels:
+  - "enhancement"
+  - "CI_Templates"
+projects: ["United-Airlines-Org/92"]
+assignees: "v123604"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thanks :heart: for taking the time to fill out this feature request report!**
+        :rotating_light: **Click [here](https://platform.ual.com/faqs-recipes/faqs/How-Tos/create_github_issue_harness_ci_templates) to go through the instruction steps to submit a github issue for Harness CI Standardized Templates.**
+        We kindly ask that you search to see if an issue [already exists](https://github.com/United-Airlines-Org/community-hub/issues?q=is%3Aissue+sort%3Acreated-desc+) for your feature.
+
+  - type: dropdown
+    id: CITemplates
+    attributes:
+      label: To report bug, please select affected Harness CI template
+      multiple: true
+      options:
+        - Dotnet
+        - NodeJS
+        - Java
+        - Sonarqube
+        - Docker
+    validations:
+      required: true
+  - type: dropdown
+    id: CITemplatesVersion
+    attributes:
+      label: Please select harness CI template version
+      multiple: true
+      options:
+        - v1.0.1
+        - v1.0.0
+        - v0.0.0
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Description
+      description: |
+        A clear and concise description of the feature you're interested in.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Suggested Solution
+      description: |
+        Describe the solution you'd like. A clear and concise description of what you want to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Alternatives
+      description: |
+        Describe alternatives you've considered.
+        A clear and concise description of any alternative solutions or features you've considered.
+    validations:
+      required: false
+
+  - type: textarea
+    attributes:
+      label: Additional Context
+      description: |
+        Add any other context about the problem here.
+    validations:
+      required: false

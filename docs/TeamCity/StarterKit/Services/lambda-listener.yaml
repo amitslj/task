@@ -1,0 +1,255 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: An Example Cloudformation that was used in the past for creating a Lambda with an API Gateway Listener
+
+########
+# NOTE #
+########
+# This Lambda will not work out the of the box, and should be taken as an example of how another United member created a working function.
+# Dependencies include:
+  # Having an existing Load balancer with listeners
+  # Having SSM parameters to source parameters
+  # Overriding the appropriate parameters
+  # Creating and Importing an IAM Role and security group for the Lambda
+  # Having an S3 bucket with a .zip for the lambda code.
+
+Parameters:
+  AppCI:
+    Type: String
+    Default: cbj
+
+  Runtime:
+    Type: String
+    Default: "nodejs12.x"
+  Handler:
+    Type: String
+    Default: index.handler
+
+
+## Parameters that need overriding ##
+
+  FunctionName:
+    Type: String
+  RoutingRulePath:
+    Type: String
+  MemorySize:
+    Type: Number
+    MinValue: 128
+    MaxValue: 3008
+  Timeout:
+    Type: Number
+    Default: 300 
+  S3Key:
+    Type: String     
+  LoadBalancerPriority:
+    Description: 'The priority for the rule. Elastic Load Balancing evaluates rules in priority order, from the lowest value to the highest value. If a request satisfies a rule, Elastic Load Balancing ignores all subsequent rules. A target group can have only one rule with a given priority.'
+    Type: Number
+    ConstraintDescription: 'Must be in the range [1-99999]'
+    MinValue: 2
+    MaxValue: 99999
+
+### SSM Parameters ###
+  SubnetA:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetA
+  SubnetB:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetB
+  SubnetC:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetC
+  AppEnv:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/aws-env/AppEnv
+
+  DataDogApiKey:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/datadog/apikey
+  DataDogAppKey:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/datadog/appkey
+
+## Tags ##
+  RiskDataClass:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RiskDataClass
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/MaintenanceWindow
+  InternalExternal:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/InternalExternal
+  SLALevel:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/SLALevel
+  ApplicationContactDL:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/AppContactDL
+  RegulatoryControls:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RegulatoryControl
+
+
+Resources:
+
+  adqLambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt LambdaFunction.Arn
+      Action: 'lambda:InvokeFunction'
+      Principal: elasticloadbalancing.amazonaws.com
+
+  # LambdaSecurityGroup:
+  #   Type: AWS::EC2::SecurityGroup
+  #   Properties:
+  #     GroupDescription: !Sub ${AppCI}-${FunctionName}-SG
+  #     VpcId: !Ref VpcId
+  #     GroupName: !Sub ${AppCI}-${FunctionName}-SG
+  #     Tags: 
+  #       - 
+  #         Key: "ApplicationCI"
+  #         Value: !Ref AppCI
+  #       - 
+  #         Key: "SLALevel"
+  #         Value: !Ref SLALevel
+  #       - 
+  #         Key: "RiskDataClass"
+  #         Value: !Ref RiskDataClass
+  #       - 
+  #         Key: "ApplicationContactDL"
+  #         Value: !Ref ApplicationContactDL
+  #       - 
+  #         Key: "MaintenanceWindow"
+  #         Value: !Ref MaintenanceWindow
+  #       - 
+  #         Key: "InternalExternal"
+  #         Value: !Ref InternalExternal
+  #       - 
+  #         Key: "Name"
+  #         Value: !Sub ${AppCI}${FunctionName}LambdaSecurityGroup   
+  #       -
+  #         Key: "RegulatoryControls"
+  #         Value: !Ref RegulatoryControls
+
+  #     SecurityGroupIngress:
+  #       - IpProtocol: "-1"
+  #         CidrIp: !Ref VPCCIDR
+  #     SecurityGroupEgress:
+  #       - IpProtocol: "-1"
+  #         CidrIp: 0.0.0.0/0
+
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      HealthCheckEnabled: false
+      Name: !Sub ${AppCI}-${FunctionName}-TG
+      TargetType: lambda
+      Targets:
+      - Id: !GetAtt LambdaFunction.Arn
+      Tags: 
+        - 
+          Key: "ApplicationCI"
+          Value: !Ref AppCI
+        - 
+          Key: "SLALevel"
+          Value: !Ref SLALevel
+        - 
+          Key: "RiskDataClass"
+          Value: !Ref RiskDataClass
+        - 
+          Key: "ApplicationContactDL"
+          Value: !Ref ApplicationContactDL
+        - 
+          Key: "MaintenanceWindow"
+          Value: !Ref MaintenanceWindow
+        - 
+          Key: "InternalExternal"
+          Value: !Ref InternalExternal
+        - 
+          Key: "Name"
+          Value: !Sub ${AppCI}${FunctionName}TG
+        -
+          Key: "RegulatoryControls"
+          Value: !Ref RegulatoryControls
+
+  ListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      Priority: !Ref LoadBalancerPriority
+      ListenerArn: 
+        Fn::ImportValue: !Sub ${AppCI}-elb-http-listener
+      Conditions:
+        - Field: path-pattern
+          Values:
+            - !Sub /${RoutingRulePath}*
+      Actions:
+        - TargetGroupArn: !Ref TargetGroup
+          Type: forward
+
+  # ListenerRuleHTTPS:
+  #   Type: AWS::ElasticLoadBalancingV2::ListenerRule
+  #   Properties:
+  #     Priority: !Ref LoadBalancerPriority
+  #     ListenerArn: 
+  #       Fn::ImportValue: !Sub ${AppCI}-elb-https-listener
+  #     Conditions:
+  #       - Field: path-pattern
+  #         Values:
+  #           - !Sub "/${RoutingRulePath}*"
+  #     Actions:
+  #       - TargetGroupArn: !Ref TargetGroup
+  #         Type: forward
+
+
+  LambdaFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Tags: 
+        - 
+          Key: "ApplicationCI"
+          Value: !Ref AppCI
+        - 
+          Key: "SLALevel"
+          Value: !Ref SLALevel
+        - 
+          Key: "RiskDataClass"
+          Value: !Ref RiskDataClass
+        - 
+          Key: "ApplicationContactDL"
+          Value: !Ref ApplicationContactDL
+        - 
+          Key: "MaintenanceWindow"
+          Value: !Ref MaintenanceWindow
+        - 
+          Key: "InternalExternal"
+          Value: !Ref InternalExternal
+        - 
+          Key: "Name"
+          Value: !Sub ${AppCI}${FunctionName} 
+        -
+          Key: "RegulatoryControls"
+          Value: !Ref RegulatoryControls
+
+      FunctionName: !Sub ${AppCI}${FunctionName}
+      Environment:
+        Variables:
+          AppEnv: !Ref AppEnv
+          DD_API_KEY: !Ref DataDogApiKey
+          DD_APP_KEY: !Ref DataDogAppKey
+      Handler: !Ref Handler
+      Runtime: !Ref Runtime
+      Description: !Sub 'Lambda Function for ${FunctionName}'
+      MemorySize: !Ref MemorySize
+      Timeout: !Ref Timeout
+      VpcConfig:
+        SecurityGroupIds: 
+          - Fn::ImportValue: !Sub ${AppCI}-service-security-group
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+          - !Ref SubnetC
+      Role: 
+        Fn::ImportValue: !Sub ${AppCI}-lambda-execution-role
+      Code:
+        S3Bucket: 
+          Fn::ImportValue: !Sub ${AppCI}-lambda-bucket
+        S3Key: !Ref S3Key

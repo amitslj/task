@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: community-hub
+  annotations:
+    github.com/project-slug: United-Airlines-Org/community-hub
+    backstage.io/techdocs-ref: dir:.
+spec:
+  type: documentation
+  lifecycle: unknown
+  owner: UAL-Harness-Contributors-DGG

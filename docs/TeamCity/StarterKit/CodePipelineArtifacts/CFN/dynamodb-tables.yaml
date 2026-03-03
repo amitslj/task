@@ -1,0 +1,321 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Creates Thor application DynamoDB Tables 
+Parameters:
+  AppCI:
+    Type: String
+    Default: cbj
+
+  ## Tags ## 
+  RiskDataClass:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RiskDataClass
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/MaintenanceWindow
+  InternalExternal:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/InternalExternal
+  DataRetentionPeriod:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/DataRetentionPeriod
+  SLALevel:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/SLALevel
+  ApplicationContactDL:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/AppContactDL
+  RegulatoryControls:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RegulatoryControl
+
+Resources:
+  LampTableName:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} lamp dynamodb table name"
+      Name: !Sub /${AppCI}/dynamodb/lampTableName
+      Value: !Sub '${AppCI}-thor-lamp'
+  
+  LAMPDymamodbTable:
+    Type: AWS::DynamoDB::Table
+    Properties: 
+      AttributeDefinitions: 
+        - AttributeName: AirportID
+          AttributeType: S
+        - AttributeName: UTCDatetime
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: 
+        - AttributeName: AirportID
+          KeyType: HASH
+        - AttributeName: UTCDatetime
+          KeyType: RANGE
+      TableName: !Sub '${AppCI}-thor-lamp'
+      Tags: 
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-lamp'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: DataRetentionPeriod
+          Value: !Ref DataRetentionPeriod
+      TimeToLiveSpecification: 
+        AttributeName: ExpirationTime
+        Enabled: true
+
+  TafTableName:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} taf dynamodb table name"
+      Name: !Sub /${AppCI}/dynamodb/tafTableName
+      Value: !Sub '${AppCI}-thor-taf'
+  
+  TAFDymamodbTable:
+    Type: AWS::DynamoDB::Table
+    Properties: 
+      AttributeDefinitions: 
+        - AttributeName: AirportID
+          AttributeType: S
+        - AttributeName: UTCDatetime
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: 
+        - AttributeName: AirportID
+          KeyType: HASH
+        - AttributeName: UTCDatetime
+          KeyType: RANGE
+      TableName: !Sub '${AppCI}-thor-taf'
+      Tags: 
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-taf'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: DataRetentionPeriod
+          Value: !Ref DataRetentionPeriod
+      TimeToLiveSpecification: 
+        AttributeName: ExpirationTime
+        Enabled: true
+  
+  FlifoTableName:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} flifo dynamodb table name"
+      Name: !Sub /${AppCI}/dynamodb/flifoTableName
+      Value: !Sub '${AppCI}-thor-flifo'
+  
+  FlifoDymamodbTable:
+    Type: AWS::DynamoDB::Table
+    Properties: 
+      AttributeDefinitions: 
+        - AttributeName: FlightID
+          AttributeType: S
+        - AttributeName: ArrivalKeyICAO
+          AttributeType: S
+        - AttributeName: DepartureKeyICAO
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: 
+        - AttributeName: FlightID
+          KeyType: HASH
+      TableName: !Sub '${AppCI}-thor-flifo'
+      GlobalSecondaryIndexes:
+        - IndexName: ArrivalKeyICAO-index
+          KeySchema:
+            - AttributeName: ArrivalKeyICAO
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+        - IndexName: DepartureKeyICAO-index
+          KeySchema:
+            - AttributeName: DepartureKeyICAO
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      Tags: 
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-flifo'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: DataRetentionPeriod
+          Value: !Ref DataRetentionPeriod
+      TimeToLiveSpecification: 
+        AttributeName: ExpirationTime
+        Enabled: true
+
+
+  FdpsTableName:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} fdps dynamodb table name"
+      Name: !Sub /${AppCI}/dynamodb/fdpsTableName
+      Value: !Sub '${AppCI}-thor-fdps'
+
+  FdpsDymamodbTable:
+    Type: AWS::DynamoDB::Table
+    Properties: 
+      AttributeDefinitions: 
+        - AttributeName: Gufi
+          AttributeType: S
+        - AttributeName: Callsign
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: 
+        - AttributeName: Gufi
+          KeyType: HASH
+      TableName: !Sub '${AppCI}-thor-fdps'
+      GlobalSecondaryIndexes:
+        - IndexName: Callsign-index
+          KeySchema:
+            - AttributeName: Callsign
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      Tags: 
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-fdps'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: DataRetentionPeriod
+          Value: !Ref DataRetentionPeriod
+      TimeToLiveSpecification: 
+        AttributeName: ExpirationTime
+        Enabled: true
+
+  FlightPlanTableName:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} flight plan dynamodb table name"
+      Name: !Sub /${AppCI}/dynamodb/flightPlanTableName
+      Value: !Sub '${AppCI}-thor-flight-plan'
+  
+  FlightPlanDymamodbTable:
+    Type: AWS::DynamoDB::Table
+    Properties: 
+      AttributeDefinitions: 
+        - AttributeName: FlightID
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: 
+        - AttributeName: FlightID
+          KeyType: HASH
+      TableName: !Sub '${AppCI}-thor-flight-plan'
+      Tags: 
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-flight-plan'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: DataRetentionPeriod
+          Value: !Ref DataRetentionPeriod
+      TimeToLiveSpecification: 
+        AttributeName: ExpirationTime
+        Enabled: true
+
+  ScatterPlanTableName:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} scatter plan dynamodb table name"
+      Name: !Sub /${AppCI}/dynamodb/scatterPlanTableName
+      Value: !Sub '${AppCI}-thor-scatter-plan'
+  
+  ScatterPlanDymamodbTable:
+    Type: AWS::DynamoDB::Table
+    Properties: 
+      AttributeDefinitions: 
+        - AttributeName: AirportID
+          AttributeType: S
+        - AttributeName: UTCDatetime
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: 
+        - AttributeName: AirportID
+          KeyType: HASH
+        - AttributeName: UTCDatetime
+          KeyType: RANGE
+      TableName: !Sub '${AppCI}-thor-scatter-plan'
+      Tags: 
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-scatter-plan'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: DataRetentionPeriod
+          Value: !Ref DataRetentionPeriod
+      TimeToLiveSpecification: 
+        AttributeName: ExpirationTime
+        Enabled: true

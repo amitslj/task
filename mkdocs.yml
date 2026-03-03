@@ -1,0 +1,627 @@
+# Project Information
+---
+site_name: Platform Community Hub
+#site_url: https://platform.ual.com/
+repo_name: community-hub
+repo_url: https://github.com/United-Airlines-Org/community-hub
+edit_uri: https://github.com/United-Airlines-Org/community-hub/edit/main/docs
+site_description: United Airlines Centralized Documentation Portal
+site_author: United Airlines SCORE Platform Team
+copyright: Copyright &copy; 2023 United Airlines
+# Configuration
+theme:
+  icon:
+    repo: fontawesome/brands/github
+    edit: material/pencil
+    view: material/eye
+    logo: logo
+    admonition:
+      note: fontawesome/solid/note-sticky
+      abstract: fontawesome/solid/book
+      info: fontawesome/solid/circle-info
+      tip: fontawesome/solid/bullhorn
+      success: fontawesome/solid/check
+      question: fontawesome/solid/circle-question
+      warning: fontawesome/solid/triangle-exclamation
+      failure: fontawesome/solid/bomb
+      danger: fontawesome/solid/skull
+      bug: fontawesome/solid/robot
+      example: fontawesome/solid/flask
+      quote: fontawesome/solid/quote-left
+  name: material
+  custom_dir: material/.overrides
+  features:
+  - announce.dismiss
+  - content.action.edit
+  - content.action.view
+  - content.code.annotate
+  - content.code.copy
+  # - content.tabs.link
+  - content.tooltips
+  # - header.autohide
+  # - navigation.expand
+  - navigation.footer
+  - navigation.indexes
+  # - navigation.instant
+  # - navigation.prune
+  - navigation.sections
+  - navigation.tabs
+  # - navigation.tabs.sticky
+  - navigation.top
+  - navigation.tracking
+  - search.highlight
+  - search.share
+  - search.suggest
+  - toc.follow
+  # - toc.integrate
+  palette:
+  - scheme: default
+    primary: indigo
+    accent: indigo
+    toggle:
+      icon: material/brightness-7
+      name: Switch to dark mode
+  - scheme: slate
+    primary: indigo
+    accent: indigo
+    toggle:
+      icon: material/brightness-4
+      name: Switch to light mode
+  font:
+    text: Roboto
+    code: Roboto Mono
+  favicon: assets/images/united_logo.png
+
+# Extra CSS Functionality
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - https://polyfill.io/v3/polyfill.min.js?features=es6
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+# Hooks
+hooks:
+- material/.overrides/hooks/translations.py
+
+markdown_extensions:
+- abbr
+- footnotes
+- md_in_html
+- abbr
+- footnotes
+- md_in_html
+- attr_list
+- admonition
+- def_list
+- codehilite
+- pymdownx.arithmatex:
+    generic: true
+- pymdownx.betterem:
+    smart_enable: all
+- pymdownx.caret
+- pymdownx.details
+- pymdownx.emoji:
+    emoji_generator: !!python/name:material.extensions.emoji.to_svg
+    emoji_index: !!python/name:material.extensions.emoji.twemoji
+- pymdownx.highlight:
+    anchor_linenums: true
+    line_spans: __span
+    pygments_lang_class: true
+- pymdownx.inlinehilite
+- pymdownx.keys
+- pymdownx.magiclink:
+    normalize_issue_symbols: true
+    repo_url_shorthand: true
+    user: squidfunk
+    repo: mkdocs-material
+- pymdownx.mark
+- pymdownx.smartsymbols
+- pymdownx.snippets:
+    auto_append:
+      - includes/mkdocs.md
+- pymdownx.superfences:
+    custom_fences:
+      - name: mermaid
+        class: mermaid
+        format: !!python/name:pymdownx.superfences.fence_code_format
+- pymdownx.tabbed:
+    alternate_style: true
+    combine_header_slug: true
+    slugify: !!python/object/apply:pymdownx.slugs.slugify
+      kwds:
+        case: lower
+- pymdownx.tasklist:
+    custom_checkbox: true
+- toc:
+    permalink: true
+- pymdownx.tabbed:
+    alternate_style: true
+    combine_header_slug: true
+    slugify: !!python/object/apply:pymdownx.slugs.slugify
+      kwds:
+        case: lower
+- pymdownx.tilde
+- markdown.extensions.admonition
+- markdown.extensions.codehilite:
+    guess_lang: false
+- markdown.extensions.def_list
+- markdown.extensions.footnotes
+- markdown.extensions.meta
+- pymdownx.critic
+- pymdownx.extra
+
+plugins:
+- search:
+    separator: '[\s\-,:!=\[\]()"/]+|(?!\b)(?=[A-Z][a-z])|\.(?!\d)|&[lg]t;'
+- blog
+- glightbox
+- tags:
+    enabled: true
+    tags_file: tags/tags.md
+    tags: true
+- git-authors:
+    show_contribution: true
+    show_line_count: true
+    count_empty_lines: true
+- git-revision-date-localized:
+    enable_creation_date: true
+- mkdocs-video
+- minify:
+    minify_html: true
+
+
+# Page tree
+nav:
+- Home:
+  - index.md
+  - Onboardings:
+    - Onboardings/index.md
+    - Application Onboarding:
+      - New Application Onboarding: application/index.md
+    - Harness Onboarding: application/harness.md
+    - New Member Onboarding: Onboardings/MemberOnboarding/newmember.md
+- CICD Platform:
+  - CICD-Platform/index.md
+  - Harness:
+    - CICD-Platform/Harness-Catalog/index.md
+    - CI Guide: documentation/Common-Ci-Guide.md
+    - EQA Performance Test Suite:
+      - CI: CICD-Platform/EQA/performance_test_ci.md
+      - CD: CICD-Platform/EQA/performance_test_cd.md
+    - Delegates:
+      - CICD-Platform/Delegates/index.md
+      - Common Delegates: documentation/Common-Delegates.md
+      - Delegate NextGen CI Helm Chart: documentation/Delegate-NextGen-CI-Helm-Chart.md
+      - Delegate NextGen CD Helm Chart: documentation/Delegate-NextGen-CD-Helm-Chart.md
+      - Harness Delegate Configuration Profile Onboarding: CICD-Platform/Delegates/configuration_profile_onboarding.md
+      - Delegates Inventory: CICD-Platform/Delegates/delegate_inventory.md
+    - Policy and Governance:
+      - CICD-Platform/Policy and Governance/index.md
+      - Forbidden Connector Identifiers: CICD-Platform/Policy and Governance/forbidden_connector_identifiers.md
+    - Templates:
+      - CICD-Platform/Templates/index.md
+      - Contribute to UAL Standard Community Templates: CICD-Platform/Templates/contribution.md
+      - CI Templates:
+        - CICD-Platform/Templates/CI/index.md
+        - NodeJS CI: documentation/templates/stage/ci/stgt-ci-nodejs/README.md
+        - Java CI: documentation/templates/stage/ci/stgt-ci-java/README.md
+        - Dotnet CI: documentation/templates/stage/ci/stgt-ci-dotnet/README.md
+        - Lambda CI Python: documentation/templates/stage/ci/lambda/stgt-ci-lambda-python/README.md
+        - Docker Build: documentation/templates/step/ci/st-dockerbuild/README.md
+        - Docker Scan: documentation/templates/step/ci/st-dockerscan/README.md
+        - Sonar Scan: documentation/templates/step/ci/st-sonarscan/README.md
+        - Sonar Coverage Verify: documentation/templates/step/ci/st-sonar-coverage-verify/README.md
+        - Sonar Scan STO DataLoad: documentation/templates/step/ci/st-sonarscan-sto-dataLoad/README.md
+        - Veracode Scan: documentation/templates/step/ci/st-veracode-sandbox-scan/README.md
+        - Veracode App Check: documentation/templates/step/ci/st-veracode-app-check/README.md
+        - Veracode Compliance Check Stage: documentation/templates/stage/veracode-ci/stgt-veracode-compliance-check/README.md
+        - Veracode Policy Status: documentation/templates/step/ci/st-veracode-policystatus-ci/README.md
+        - Veracode Trigger Policy Scan: documentation/templates/pipeline/ci/pt-ci-veracode-trigger-policyscan/README.md
+        - Veracode Promote Scan: documentation/templates/step/ci/st-veracode-promotescan-ci/README.md
+        - Veracode Scan STO Data Load: documentation/templates/step/ci/st-veracode-sandbox-results-load/README.md
+        - Veracode Status Check: documentation/templates/step/ci/st-veracode-scan-time-check/README.md
+        - Restore S3 Cache: documentation/templates/step/ci/st-restoreS3cache/README.md
+        - Save S3 Cache: documentation/templates/step/ci/st-saveS3cache/README.md
+        - Wiz Image Scan: documentation/templates/step/ci/st-wizscanimage-verify/README.md
+        - Git Clone: documentation/templates/step/ci/st-gitclone/README.md
+      - CD Templates:
+        - CICD-Platform/Templates/CD/index.md
+        - Cloudformation:
+          - CICD-Platform/Templates/CD/Cloudformation/index.md
+          - ECS CD: documentation/templates/stage/cd/stgt-cd-ecs/README.md
+          - ECS Infra: documentation/templates/stage/cd/stgt-cd-ecs-infra/README.md
+          - AWS SSM Parameters: documentation/templates/stage/cd/stgt-cd-aws-ssm-parameters/README.md
+          - ECS Blue Green Deployment: documentation/templates/stage/cd/stgt-cd-ecs-bg-swap/README.md
+          - ECS CD Schedule Task: documentation/templates/stage/cd/stgt-cd-ecs-schedule-task/README.md
+          - AWS Resources Provision:
+             - CICD-Platform/Templates/CD/Cloudformation/aws-resources/index.md
+             - IAM Role and Access Policies: CICD-Platform/Templates/CD/Cloudformation/iam.md
+             - S3: CICD-Platform/Templates/CD/Cloudformation/s3.md
+             - SQS: CICD-Platform/Templates/CD/Cloudformation/sqs.md
+             - SNS: CICD-Platform/Templates/CD/Cloudformation/sns.md
+             - Secret Manager: CICD-Platform/Templates/CD/Cloudformation/secrets.md
+             - Kinesis: CICD-Platform/Templates/CD/Cloudformation/kinesis.md
+             - Lambda: CICD-Platform/Templates/CD/Cloudformation/lambda.md
+             - DynamoDB: CICD-Platform/Templates/CD/Cloudformation/dynamodb.md
+             - ECS: CICD-Platform/Templates/CD/Cloudformation/ecs.md
+             - Target Group: CICD-Platform/Templates/CD/Cloudformation/targetGroup.md
+             - Route53: CICD-Platform/Templates/CD/Cloudformation/route53.md
+          - Lambda CD: CICD-Platform/Templates/CD/Cloudformation/lambda-cd.md
+          - OAM OIDC ApiGateway: documentation/templates/pipeline/OIDC/README.md
+          - OpenSearch Deployment Instruction Steps: Standards/OpenSearch/opensearch.md
+        - Terraform:
+          - CICD-Platform/Templates/CD/Terraform/index.md
+          - AMQ Resources: CICD-Platform/Templates/CD/Terraform/amq_infra_tf.md
+          - Database Migration Service(DMS) Infra: CICD-Platform/Templates/CD/Terraform/dms_tf.md
+          - DocumentDB Disaster Recovery Resources: CICD-Platform/Templates/CD/Terraform/documentdb_dr_tf.md
+          - DocumentDB Infra: CICD-Platform/Templates/CD/Terraform/documentdb_infra_tf.md
+          - DynamoDB Infra: CICD-Platform/Templates/CD/Terraform/dynamodb_infra_tf.md
+          - ECR Integration in ECS: CICD-Platform/Templates/CD/Terraform/ecr_integration_ecs_tf.md
+          - ECS CD: CICD-Platform/Templates/CD/Terraform/ecs_service_deployment_tf.md
+          - ECS Infra: CICD-Platform/Templates/CD/Terraform/ecs_infra_tf.md
+          - EKS Infra: CICD-Platform/Templates/CD/Terraform/eks_infra_tf.md
+          - EventBridge Scheduler Infra: CICD-Platform/Templates/CD/Terraform/eventbridge_scheduler_tf.md
+          - IAM Role/Policy: CICD-Platform/Templates/CD/Terraform/iam_role_policy_tf.md
+          - KMS Infra: CICD-Platform/Templates/CD/Terraform/kms_infra_tf.md
+          - Lambda:
+            - ALB Trigger: CICD-Platform/Templates/CD/Terraform/lambda_alb_trigger_tf.md
+            - Eventbridge Trigger: CICD-Platform/Templates/CD/Terraform/lambda_eventbridge_schedule_tf.md
+            - Lambda CD: CICD-Platform/Templates/CD/Terraform/lambda_deployment_tf.md
+            - S3 Trigger: CICD-Platform/Templates/CD/Terraform/lambda_s3_trigger_tf.md
+            - SNS Topic Trigger: CICD-Platform/Templates/CD/Terraform/lambda_sns_trigger_tf.md
+          - Manage S3 Resources: CICD-Platform/Templates/CD/Terraform/s3_resources_tf.md
+          - RDS Infra: CICD-Platform/Templates/CD/Terraform/rds_infra_tf.md
+          - Redis Cluster Infra: CICD-Platform/Templates/CD/Terraform/redis_infra_tf.md
+          - Route 53: CICD-Platform/Templates/CD/Terraform/r53_tf.md
+          - Secretsmanager Resources: CICD-Platform/Templates/CD/Terraform/secretsmanager_tf.md
+          - SNS Resources: CICD-Platform/Templates/CD/Terraform/sns_tf.md
+          - Solace EKS Infra: CICD-Platform/Templates/CD/Terraform/solace_eks_infra_tf.md
+          - SQS Resources: CICD-Platform/Templates/CD/Terraform/sqs_tf.md
+          - Statefile S3 Bucket: CICD-Platform/Templates/CD/Terraform/s3_backend_tf.md
+          - WIZ Infra: CICD-Platform/Templates/CD/Terraform/wiz_iac_scan_tf.md
+        - Utilities:
+          - CICD-Platform/Templates/CD/Utilities/index.md
+          - ECS TaskDef Revisions Prune: CICD-Platform/Templates/CD/Utilities/ecs-taskDef-revisions-prune.md
+          - AWS Cloudformation Stack Deletion: CICD-Platform/Templates/CD/Utilities/aws-cloudformation-stack-deletion.md
+        - OnPrem:
+          - CICD-Platform/Templates/CD/OnPrem/index.md
+          - Windows Server App Deployment: CICD-Platform/Templates/CD/OnPrem/windows_server_app_deployment.md
+      - Golden CICD Templates:
+        - CICD-Platform/Templates/Golden-CICD/index.md
+        - Change Request Validation: CICD-Platform/Templates/Golden-CICD/change-request-validation.md
+    - Platform Common Resources:
+      - CICD-Platform/Common/index.md
+      - Common Resources: documentation/Common-Resources.md
+      - Common Secrets: documentation/Common-Secrets.md
+  - TeamCity:
+    - TeamCity/catalog/index.md
+    - Overview:
+      - TeamCity Overview: TeamCity/index.md
+    - Infra Builds: TeamCity/TeamcityInfra/InfraDeployments.md
+- Tools & Teams:
+  - Teams-Tools/index.md
+  - Tools:
+    - Teams-Tools/Tools/index.md
+    - Artifactory: Teams-Tools/Tools/Artifactory-saas.md
+    - Datadog: Teams-Tools/Tools/datadog.md
+    - Harness IDP:
+        - Overview: Harness/index.md
+        - Getting Started: Harness/IDP-GettingStarted.md
+        - Register: Harness/register.md
+        - Catalog: Harness/catalog.md
+        - Score Cards: Harness/score-cards.md
+        - Workflow: Harness/workflow.md
+        - Custom Plugins: Harness/custom-plugins.md
+        - Support: Harness/support.md
+        - Office Hours: Harness/office-hours.md
+        - Release Notes: Harness/release-notes.md
+    - Sonarqube: Teams-Tools/Tools/sonarqube.md
+    - Veracode: Teams-Tools/Tools/Veracode/Veracode.md
+    - WIZ: Teams-Tools/Tools/wiz.md
+  - Teams:
+    - Teams-Tools/Teams/index.md
+    - Cloud Engineering: Teams-Tools/Teams/cloud_engineering.md
+    - Database: Teams-Tools/Teams/database.md
+    - Security: Teams-Tools/Teams/security.md
+- Standards & Best Practices:
+  - Standards/central/index.md
+  - Product Catalog:
+    - product-catalog/index.md
+    - ACE Platform Engineering:
+      - CI:
+        - product-catalog/ci/index.md
+        - C: product-catalog/ci/c.md
+        - Dotnet: product-catalog/ci/dotnet.md
+        - Java: product-catalog/ci/java.md
+        - NodeJs: product-catalog/ci/nodejs.md
+        - Lambda-Python: product-catalog/ci/lambda-python.md
+      - CD:
+        - product-catalog/cd/index.md
+        - ECS: product-catalog/cd/ecs.md
+        - OIDC: product-catalog/cd/oidc.md
+      - IAC:
+        - product-catalog/iac/index.md
+        - ECS Infra: product-catalog/iac/ecs-infra.md
+        - AWS Resources:
+          - product-catalog/iac/aws-resources-cfn/index.md
+          - IAM: product-catalog/iac/aws-resources-cfn/iam.md
+          - S3: product-catalog/iac/aws-resources-cfn/s3.md
+          - SQS: product-catalog/iac/aws-resources-cfn/sqs.md
+          - SNS: product-catalog/iac/aws-resources-cfn/sns.md
+          - Secret Manager: product-catalog/iac/aws-resources-cfn/secrets.md
+          - Kinesis: product-catalog/iac/aws-resources-cfn/kinesis.md
+          - Lambda: product-catalog/iac/aws-resources-cfn/lambda.md
+          - DynamoDB: product-catalog/iac/aws-resources-cfn/dynamodb.md
+          - ECS: product-catalog/iac/aws-resources-cfn/ecs.md
+          - Target Group: product-catalog/iac/aws-resources-cfn/targetGroup.md
+          - Route53: product-catalog/iac/aws-resources-cfn/route53.md
+        - Rapid Recovery: product-catalog/iac/rapid-recovery.md
+        - SSM: product-catalog/iac/ssm.md
+        - Centralized User Data: product-catalog/iac/centralized-user-data.md
+        - Product Tags: product-catalog/iac/product-tags.md
+        - Terraform: 
+          - Intro to Terraform: product-catalog/iac/terraform/introduction-to-terraform.md
+          - Our Unique Approach: product-catalog/iac/terraform/our-unique-approach.md
+          - Onboarding Guide: product-catalog/iac/terraform/onboarding-guide.md
+          - IAC Best Practices: product-catalog/iac/terraform/iac-best-practices.md
+          - Module Inventory: product-catalog/iac/terraform/module-inventory.md
+          - Modules:
+            - Modules Overview: product-catalog/iac/terraform/Modules/index.md
+            - EKS: product-catalog/iac/terraform/Modules/EKS/index.md
+          - TLDR Guide: product-catalog/iac/terraform/rapid-onboarding-example.md
+          - Design Rationale: product-catalog/iac/terraform/design-explanations.md
+          - FAQ: product-catalog/iac/terraform/faq.md
+          - Troubleshooting: product-catalog/iac/terraform/troubleshooting.md
+          - Pipeline Changelog: product-catalog/iac/terraform/pipeline-changelog.md
+          - Contributing: product-catalog/iac/terraform/contributing.md
+      - Engineering Utilities:
+        - product-catalog/utilities/index.md
+        - Community Hub: product-catalog/utilities/community-hub.md
+        - UAL Base Image Factory: product-catalog/utilities/base-image-factory.md
+      - AWS Control Enforcement:
+        - product-catalog/control-enforcement/index.md
+        - Enforcement and Governance: product-catalog/control-enforcement/env-gov.md
+      - Kong:
+            - product-catalog/kong/index.md
+            - Overview: product-catalog/kong/overview.md
+            - Design Patterns:
+                - Kong Gateway: product-catalog/kong/design-patterns/kong-gateway.md
+                - Kong Mesh: product-catalog/kong/design-patterns/kong-mesh.md
+            - Getting Started: product-catalog/kong/getting-started.md
+            - Konnect Onboarding: product-catalog/kong/konnect-onboarding.md
+            - Kong Gateway:
+                - Introduction: product-catalog/kong/kong-gateway/introduction.md
+                - Pre-requisite: product-catalog/kong/kong-gateway/pre-requisite.md
+                - Infrastructure - Deployment:
+                    - ECS: product-catalog/kong/kong-gateway/infrastructure-deployment/ecs.md
+                    - EKS: product-catalog/kong/kong-gateway/infrastructure-deployment/eks.md
+                    - Tanzu: product-catalog/kong/kong-gateway/infrastructure-deployment/tanzu.md
+                    - Gateway Upgrades:
+                        - Overview: product-catalog/kong/kong-gateway/infrastructure-deployment/gateway-upgrades.md
+                        - ECS Dataplane Upgrades: product-catalog/kong/kong-gateway/infrastructure-deployment/ecs-dataplane-upgrades.md
+                        - EKS Dataplane Upgrades: product-catalog/kong/kong-gateway/infrastructure-deployment/eks-dataplane-upgrades.md
+                        - EKS Cluster Upgrades: product-catalog/kong/kong-gateway/infrastructure-deployment/eks-cluster-upgrades.md
+                - Control Plane Backups: product-catalog/kong/kong-gateway/s3-backups.md
+                - Blue/Green Deployment Scenarios: product-catalog/kong/kong-gateway/gateway-blue-green-scenarios.md
+                - ECS Autoscaling: product-catalog/kong/kong-gateway/ecs-autoscaling.md
+                - Konnect AWS Vaults: product-catalog/kong/kong-gateway/konnect-aws-vaults.md
+            - API Onboarding:
+                - API Onboarding: product-catalog/kong/api-onboarding/api-onboarding.md
+                - Gateway Service Config:
+                    - Overview: product-catalog/kong/api-onboarding/gateway-service-config-overview.md
+                    - Pre-requisite: product-catalog/kong/api-onboarding/pre-requisite.md
+                    - Gateway Service Config: product-catalog/kong/api-onboarding/gateway-service-config.md
+                    - Dev Portal Config: product-catalog/kong/api-onboarding/dev-portal-config.md
+                    - Certificates & SNI Config: product-catalog/kong/api-onboarding/certificates-sni-config.md
+                    - OpenAPI Spec Linting: product-catalog/kong/api-onboarding/open-spec-linting.md
+                    - Complete Sample Example: product-catalog/kong/api-onboarding/complete-sample.md
+                    - AppCI Path Handling: product-catalog/kong/api-onboarding/strip-appci-feature.md
+                - Kong Plugins:
+                    - Overview: product-catalog/kong/api-onboarding/kong-plugins-overview.md
+                    - ACL: product-catalog/kong/api-onboarding/acl-plugin.md
+                    - OpenID Connect: product-catalog/kong/api-onboarding/openid-connect-plugin.md
+                    - Rate Limiting: product-catalog/kong/api-onboarding/rate-limiting-plugins.md
+                    - Canary: product-catalog/kong/api-onboarding/canary-plugin.md
+                    - Pacman Plugin: product-catalog/kong/api-onboarding/pacman-plugin.md
+                    - Proxy Cache Advanced: product-catalog/kong/api-onboarding/proxy-cache-advanced-plugin.md
+                    - Pre-Function: product-catalog/kong/api-onboarding/pre-function-plugin.md
+                    - Post-Function: product-catalog/kong/api-onboarding/post-function-plugin.md
+                    - AWS Lambda: product-catalog/kong/api-onboarding/aws-lambda-plugin.md
+                    - Route-by-Header: product-catalog/kong/api-onboarding/route-by-header-plugin.md
+                    - Circuit Breaker: product-catalog/kong/api-onboarding/circuit-breaker.md
+                    - Complete Sample Example: product-catalog/kong/api-onboarding/plugin-complete-sample.md
+
+            - Kong Mesh:
+                - Introduction: product-catalog/kong/kong-mesh/introduction.md
+                - Pre-requisite: product-catalog/kong/kong-mesh/pre-requisite.md
+                - EKS Existing Cluster Pre-requisite: product-catalog/kong/kong-mesh/eks-existing-prereq.md
+                - Infrastructure Deployment:
+                    - ECS: product-catalog/kong/kong-mesh/infrastructure-deployment/ecs.md
+                    - EKS: product-catalog/kong/kong-mesh/infrastructure-deployment/eks.md
+                - Infra Examples:
+                    - ECS Auto.tfvars: product-catalog/kong/kong-mesh/examples/ecs-autotfvars-examples.md
+                    - EKS Auto.tfvars: product-catalog/kong/kong-mesh/examples/eks-autotfvars-examples.md
+                - Mesh Services:
+                    - Blue-Green: product-catalog/kong/kong-mesh/mesh-services/blue-green.md
+                - Transparent Proxy Support on ECS: product-catalog/kong/kong-mesh/transparent-proxy-multi-zone-ecs.md
+                - Mesh Policy: product-catalog/kong/kong-mesh/mesh-policy.md
+
+            - Observability: product-catalog/kong/observability.md
+            - Insomnia: product-catalog/kong/insomnia.md
+            - Troubleshooting Guide: product-catalog/kong/troubleshooting-guide.md 
+            - FAQ's: product-catalog/kong/faq-issues.md
+            - Training: product-catalog/kong/training.md
+            - Feedback: product-catalog/kong/feedback.md
+            - Report an Issue: product-catalog/kong/report-issues.md
+            - Module Versioning: product-catalog/kong/pin-module-versions.md
+            - Release Strategy: product-catalog/kong/release-strategy.md
+            - Module Releases: product-catalog/kong/module-releases.md
+            - Pipeline Releases: product-catalog/kong/harness-pipeline-releases.md
+            - Pipeline Input Reference: product-catalog/kong/pipeline-input.md          
+
+      - Solace:
+            - product-catalog/solace/index.md
+            - Introduction: product-catalog/solace/introduction.md
+            - Architecture-diagrams: product-catalog/solace/architecture-diagrams.md
+            - Pre-requisites: product-catalog/solace/pre-requisites.md
+            - Infrastructure-deployment: product-catalog/solace/infrastructure-deployment.md
+            - FAQ's: product-catalog/solace/faq-issues.md
+            - Training: product-catalog/solace/training.md
+  - Standards:
+    - Standards/index.md
+    - Harness Naming Standards: documentation/templates/step/ci/st-standard-naming-convention-check/README.md
+    - AWS Resource Tagging: Standards/AWS_Resource_Tagging.md
+    - Harness Veracode Enforcement:
+      - Standards/Enforcements-Veracode/index.md
+      # - Standards/Enforcements-Veracode/Veracode-CI.md
+      - Veracode CD Gating Step Group Template Guide : Standards/Enforcements-Veracode/veracode-cd.md
+    - Harness Wiz Enforcement: 
+      - Standards/Enforcements/index.md
+      - Standards/Enforcements/Cloudformation-Template-Implementation.md
+      - Standards/Enforcements/Terraform-Custom-Template-Implementation.md
+    - Harness RBAC Standards: Standards/Harness_RBAC_Standards.md
+    - SCM Standards: Standards/scm_standards_document.md
+    - Patching Standards: Standards/AWS_patching_standards.md
+    - Centralized Userdata: Standards/centralized-userdata/enduser_document.md
+    - Dynatrace One-Agent Installation:
+      - Standards/Dynatrace/index.md
+      - Standards/Dynatrace/OneAgent-ECS.md
+      - Standards/Dynatrace/OneAgent-EKS.md
+      - Standards/Dynatrace/OneAgent-Serverless-Lambda.md
+      - Standards/Dynatrace/OneAgent-CFN-Lambda.md
+      - Standards/Dynatrace/OneAgent-EC2.md
+      - Standards/Dynatrace/OneAgent-CDK.md
+    - ECR Migration Process:
+      - Standards/ECR/index.md
+      - Design-Info:
+        - Standards/ECR/Design-Info/index.md
+        - Standards/ECR/Design-Info/Resources.md
+        - Standards/ECR/Design-Info/Design-Diagram.md
+      - Implementation-Info:
+        - Standards/ECR/Implementation-Info/index.md
+        - Standards/ECR/Implementation-Info/PipelineInfo.md
+        - Standards/ECR/Implementation-Info/RepoInfo.md
+        - Standards/ECR/Implementation-Info/Dynatrace.md
+        - Standards/ECR/Implementation-Info/Risk-and-Mitigation.md
+      - Support-Info:
+        - Standards/ECR/Support-Info/index.md
+        - Standards/ECR/Support-Info/User-Guide.md
+    - Docker Image Promotion:
+      - Standards/ImagePromotion/standard-repository-model.md
+  - Best Practices:
+    - Standards/best-practices/index.md
+    - Branching stratergy: Standards/best-practices/branching_stratergy.md
+    - CodeOwner Setup: Standards/best-practices/CodeOwner_Setup.md
+  - Contribute:
+    - contribute/index.md
+    - Community-Hub: contribute/community-hub.md
+    - Process-Documentation-Template: contribute/process-documentation-template.md
+  - Catalog:
+    - Standards/catalog/index.md
+  - CCM:
+    - Standards/CCM/index.md
+    - Introduction: Standards/CCM/introduction.md
+    - Instructions:
+      - Standards/CCM/Instructions/index.md
+      - Perspectives by Cluster: Standards/CCM/Instructions/cluster.md
+      - Recommendations Guide: Standards/CCM/Instructions/recommendations.md
+    - Optimization Guides:
+      - Standards/CCM/Optimization_guides/index.md
+      - Elastic Container Service (ECS): Standards/CCM/Optimization_guides/ecs.md
+      - Elastic Container Service (ECS) Fargate: Standards/CCM/Optimization_guides/ecs_fargate.md
+      - Elastic Kubernetes Service (EKS on EC2): Standards/CCM/Optimization_guides/eks.md
+      - Lambda: Standards/CCM/Optimization_guides/lambda.md
+      - S3: Standards/CCM/Optimization_guides/s3.md
+      - Simple Queue Service (SQS): Standards/CCM/Optimization_guides/sqs.md
+      - Simple Notification Service (SNS): Standards/CCM/Optimization_guides/sns.md
+      - Kinesis: Standards/CCM/Optimization_guides/kinesis.md
+      - Route 53: Standards/CCM/Optimization_guides/route53.md
+      - Secrets Manager: Standards/CCM/Optimization_guides/secretsmanager.md
+      - AppSync: Standards/CCM/Optimization_guides/appsync.md
+      - RDS PostgreSQL/MySQL: Standards/CCM/Optimization_guides/rdspostgresqlmysql.md
+      - DynamoDB: Standards/CCM/Optimization_guides/dynamodb.md
+      - ElastiCache: Standards/CCM/Optimization_guides/elasticache.md
+      - DocumentDB: Standards/CCM/Optimization_guides/documentdb.md
+      - Datadog Cloud Services Usage Dashboard: Standards/CCM/Optimization_guides/datadog_cloud_dashboard.md
+      - Common Optimizations: Standards/CCM/Optimization_guides/common_optimizations.md
+    - CCM Gamification:
+      - Standards/CCM/CCM_Gamification/index.md
+      - Holiday Hibernate Cloud Cost Challenge: Standards/CCM/CCM_Gamification/holiday-hibernate-cloud-cost-challenge.md
+      - PointFive: Standards/CCM/CCM_Gamification/pointfive.md
+    - Perspectives, Budgets, and Recommendations by AppCI: Standards/CCM/appci.md
+    - Current Standard Features: Standards/CCM/standard_offerings.md
+    - Getting Help: Standards/CCM/get_help.md
+    - Getting Access: Standards/CCM/get_access.md
+    - Unit Metrics: Standards/CCM/unit_metrics.md
+    - Budgets in Harness: Standards/CCM/budgets_in_harness.md
+  - Security Best Practices:
+    - security/README.md
+    - Harness: security/Harness/README.md
+    - Github Actions: security/Github-Actions/README.md
+    - Team City: security/Team-City/README.md
+- FAQ/Recipes:
+  - faqs-recipes/index.md
+  - FAQs:
+    - faqs-recipes/faqs/index.md
+    - How To's:
+      - faqs-recipes/faqs/How-Tos/index.md
+      - Create Harness Input Set: faqs-recipes/faqs/How-Tos/create_harness_inputset.md
+      - Run Harness CI Pipeline: faqs-recipes/faqs/How-Tos/run_harness_ci_pipeline.md
+      - Enable and Disable CI Scan Gate checks: faqs-recipes/faqs/How-Tos/enable_disable_veracode_gatechecks.md
+      - Address Veracode Stuck Scans and Issues: faqs-recipes/faqs/How-Tos/steps_veracode_stuckscans_issues.md      
+      - Action Items on Veracode Stuck Scans and Issues: faqs-recipes/faqs/How-Tos/steps_veracode_stuckscans_issues.md
+      - Request or Update Veracode Profile: faqs-recipes/faqs/How-Tos/request_update_veracode_profile.md
+      - Create Github Issue For Harneess CI Template: faqs-recipes/faqs/How-Tos/create_github_issue_harness_ci_templates.md
+      - Add Multiple AWS Security Groups to Loadbalancer: faqs-recipes/faqs/How-Tos/attach_multiple_security_groups_to_loadbalancer.md
+      - Add Additional Ingress and Egress Application Ports to Security Groups: faqs-recipes/faqs/How-Tos/add_additional_ingress_egress_application_ports_to_security_group.md
+      - Update Existing IAM roles with custom policies and permissions: faqs-recipes/faqs/How-Tos/update_iam_role_custom_policy_permissions.md
+      - UAL Base Image Factory: faqs-recipes/faqs/How-Tos/ual_base_image_factory.md
+      - Create Base IAM role: faqs-recipes/faqs/How-Tos/idp_base_iam_role_automation.md
+      - Harness Delegate Onboarding: faqs-recipes/faqs/How-Tos/harness_delegate_onboarding.md
+      - Login into Lucidchart: faqs-recipes/faqs/How-Tos/login_to_lucidchart.md
+      - Schedule AWS ECS Task Definition Cron Job: faqs-recipes/faqs/How-Tos/aws_ecs_schedule_task.md
+      - Sonarqube Test Code Coverage Deviation: faqs-recipes/faqs/How-Tos/sonar_coverage_deviation_harness_ci_pipeline.md
+      - Authenticate Into AWS EKS Cluster: faqs-recipes/faqs/How-Tos/authenticate_aws_eks_cluster.md
+      - Create CloudFormation Stack From Harness CD: faqs-recipes/faqs/How-Tos/create_cloudformation_stack_from_harness.md
+      - Create New Active Directory Service Account: faqs-recipes/faqs/How-Tos/create_new_ad_service_account.md
+      - Create New Github Harness Connector and Webhook: faqs-recipes/faqs/How-Tos/create_github_harness_connector_wehbook.md
+      - Update Github Custom Property: faqs-recipes/faqs/How-Tos/update_github_custom_property.md
+      - Remediate Secret Vulnerabilities Detected Using GitLeaks: faqs-recipes/faqs/How-Tos/remediate_gitleaks_secrets.md
+      - Migrate to new Harness CI Delegate: faqs-recipes/faqs/How-Tos/migrate_to_new_ci_delegate.md
+      - Use Jira Service Management for Harness: faqs-recipes/faqs/How-Tos/use_jsm_for_harness_platform.md
+      - Secure Deployments with OIDC: faqs-recipes/faqs/How-Tos/secure_deployments_with_oidc.md
+    - Error Messages:
+      - faqs-recipes/faqs/Error-Messages/index.md
+      - Maven Publish 409 Conflict Error: faqs-recipes/faqs/Error-Messages/maven_publish_409_conflicts_error.md
+      - Harness Delegate AWS Authentication Issue Due to Proxy: faqs-recipes/faqs/Error-Messages/aws_authentication_proxy_error_harness_delegate.md
+      - Docker Hub Image Pull Rate Limit Error: faqs-recipes/faqs/Error-Messages/docker_image_pull_rate_limit_issue.md
+      - AWS S3 Restore Cache Error: faqs-recipes/faqs/Error-Messages/aws_s3_cache_restore_error_harness_pipeline.md
+      - AWS ECS Container failing to fetch artifactory secrets: faqs-recipes/faqs/Error-Messages/aws_ecs_container_fetch_artifactory_secret.md
+      - Github API Rate Limit Exceeded: faqs-recipes/faqs/Error-Messages/github_api_rate_limit_error.md
+      - ECS Task Definition should have read-only access to its root filesystems: faqs-recipes/faqs/Error-Messages/ecs_taskDefinition_readonlyaccess_rootfilesystem.md
+    - Access Issues:
+      - faqs-recipes/faqs/Access-Issues/index.md
+      - Login into Harness: faqs-recipes/faqs/Access-Issues/sso_login_harness.md
+      - Unable to login into sonarqube: faqs-recipes/faqs/Access-Issues/unable_to_login_into_sonarqube.md
+  - Recipes:
+    - faqs-recipes/recipes/index.md
+  - Support:
+    - support/index.md
+    - Office Hours: support/office_hours.md
+  - Tags:
+      - Tags: tags/tags.md
+- Training:
+  - Trainings/index.md
+  - Kong Training: Trainings/Kong-Trainings/index.md
+  - Harness Trainings:
+    - Trainings/Harness-Trainings/index.md
+    - Platform Community Hub: Trainings/Harness-Trainings/community-hub-demo.md
+    - Standardized CI Templates: Trainings/Harness-Trainings/harness_ci_templates_demo.md
+    - ECS Deployment: Trainings/Harness-Trainings/ecs-demo.md
+    - CI Pipeline: Trainings/Harness-Trainings/harness_ci_pipeline_demo.md
+    - Delegates: Trainings/Harness-Trainings/harness_delegate_cd_demo.md
+  - Customer Testimonials:
+    - Trainings/Testimonials/index.md
+- Blog:
+    - blog/index.md

@@ -1,0 +1,20 @@
+[
+    "AppCI=cbj",
+    "VpcId=vpc-0e2600423a83e7c11",
+    "AppTierSubnetA=subnet-0b810deb38ba60c5f",
+    "AppTierSubnetB=subnet-0dea86ef12202f8c0",
+    "AppTierSubnetC=subnet-0a8d77b7e4c015929",
+    "AppSubnets=subnet-0b810deb38ba60c5f,subnet-0dea86ef12202f8c0,subnet-0a8d77b7e4c015929",
+    "UnitedBaselineSecGrpID=sg-0952538c1d27b4a6a",
+    "ServiceAccountRoleName=DEV-svc-aws-ota-dev",
+    "AppEnv=dev",
+    "DatadogApiKey=PLACE_HOLDER",
+    "DatadogAppKey=PLACE_HOLDER",
+    "TagRiskDataClass=Moderate:Internal",
+    "TagMaintenanceWindow=Sat:08:00-Sat:08:30",
+    "TagInternalExternal=External",
+    "TagDataRetentionPeriod=1 Day",
+    "TagSLALevel=Tier 4",
+    "TagAppContactDL=opsanalysisdeveloper@united.com",
+    "TagRegulatoryControls=NONE"
+]

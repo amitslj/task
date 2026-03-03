@@ -1,0 +1,204 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: Create SSM parameters for variables that will be use multiple times across multiple CFN templates
+
+Parameters:
+  VpcId:
+    Type: String
+  AppTierSubnetA:
+    Type: String
+  AppTierSubnetB:
+    Type: String
+  AppTierSubnetC:
+    Type: String
+  AppSubnets:
+    Type: String
+  UnitedBaselineSecGrpID:
+    Type: String
+  ServiceAccountRoleName:
+    Type: String
+
+  AppEnv:
+    Type: String
+    AllowedValues:
+      - dev
+      - qa
+      - stg
+      - prd
+
+  DatadogApiKey:
+    Type: String
+  DatadogAppKey:
+    Type: String
+
+  AppCI:
+    Type: String
+  TagRiskDataClass:
+    Type: String
+  TagMaintenanceWindow:
+    Type: String
+  TagInternalExternal:
+    Type: String
+    AllowedValues:
+      - Internal
+      - External
+  TagDataRetentionPeriod:
+    Type: String
+  TagSLALevel:
+    Type: String
+  TagAppContactDL:
+    Type: String
+  TagRegulatoryControls:
+    Type: String
+    AllowedValues:
+    - PCI
+    - PII
+    - SOX
+    - HIPAA
+    - GDPR
+    - DFARS
+    - NONE
+
+Resources:
+## App Specific Information ##
+
+  DatadogAPI:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} DataDog registration (Generic val)"
+      Name: !Sub /${AppCI}/datadog/apikey
+      Value: !Ref DatadogApiKey
+
+  DatadogApp:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} DataDog registration values (App val)"
+      Name: !Sub /${AppCI}/datadog/appkey
+      Value: !Ref DatadogAppKey
+
+## Tag Values ##
+  DataRisk:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/RiskDataClass
+      Value: !Ref TagRiskDataClass
+
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/MaintenanceWindow
+      Value: !Ref TagMaintenanceWindow
+
+  InternalExternal:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/InternalExternal
+      Value: !Ref TagInternalExternal
+
+  DataRetentionPeriod:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/DataRetentionPeriod
+      Value: !Ref TagDataRetentionPeriod
+
+  SLALevel:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/SLALevel
+      Value: !Ref TagSLALevel
+
+  AppContactDL: 
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/AppContactDL
+      Value: !Ref TagAppContactDL
+  
+  RegulatoryControl: 
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} resource tag values"
+      Name: !Sub /${AppCI}/tags/RegulatoryControl
+      Value: !Ref TagRegulatoryControls
+
+
+## Parameters about the account/VPC ##
+# Later these can be turned into common variables that can be used by multiple apps and deployed seperately
+
+  VpcID:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/VpcId
+      Value: !Ref VpcId
+
+  ServiceAccount:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/ServiceAccountRoleName
+      Value: !Ref ServiceAccountRoleName
+
+
+  AppSubnetA:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/AppSubnetA
+      Value: !Ref AppTierSubnetA
+
+  AppSubnetB:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/AppSubnetB
+      Value: !Ref AppTierSubnetB
+
+  AppSubnetC:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/AppSubnetC
+      Value: !Ref AppTierSubnetC
+
+  AppTierSubnets:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: StringList
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/AppSubnets
+      Value: !Ref AppSubnets
+
+  UnitedBaselineSG:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/UnitedBaselineSG
+      Value: !Ref UnitedBaselineSecGrpID
+
+  AppEnvSSM:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: !Sub "SSM Parameter for ${AppCI} CFN"
+      Name: !Sub /${AppCI}/aws-env/AppEnv
+      Value: !Ref AppEnv

@@ -1,0 +1,23 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: Create SSM parameters for application consumption. DO NOT reference these in the CFN deployed by the pipeline or pipeline stacks. 
+# Pipeline stack SSM parameters are defined in the CodePipelineCFT folder and created by TC
+
+Parameters:
+
+  AppCI:
+    Type: String
+    Default: cbj
+
+  AppParam1:
+    Type: String # Specify the value in the Parameter/dev json file - do not set a default value here.
+
+Resources:
+
+## App Specific Parameters ##
+  ApplicationParam1:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Description: "Parameter for X function in the application"
+      Name: !Sub /${AppCI}/app/Your_Parameter_Name_Here
+      Value: !Ref AppParam1

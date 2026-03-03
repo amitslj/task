@@ -1,0 +1,42 @@
+---
+title: Optimization guides
+tags:
+  - EBS
+  - EC2
+  - ECR
+  - ElastiCache
+  - OpenSearch
+  - RDS
+  - Redshift
+  - Route 53
+  - S3
+  - Lambda Functions
+  - Load Balancers
+  - Optimization
+  - Cost Optimization
+---
+
+- [AWS Account Not Part of AWS Organizations](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#account-not-part-of-organizations)  
+- [Amazon Comprehend Underutilized Endpoints](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-comprehend-underutilized-endpoints)  
+- [Amazon EBS over-provisioned volumes](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-ebs-over-provisioned-volumes)  
+- [Amazon EC2 instances consolidation for Microsoft SQL Server](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#ec2-instances-consolidation-sql-server)  
+- [Amazon EC2 instances over-provisioned for Microsoft SQL Server](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#ec2-instance-over-provisioned-microsoft-sql-server)  
+- [Amazon EC2 Instances Stopped](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#ec2-instance-stopped-for-thirty-days)  
+- [Amazon EC2 Reserved Instance Lease Expiration](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-ec2-reserved-instances-lease-expiration)  
+- [Amazon EC2 Reserved Instance Optimization](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-ec2-reserved-instances-optimization)  
+- [Amazon ECR Repository Without Lifecycle Policy Configured](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-ecr-repository-without-lifecycle-policy)  
+- [Amazon ElastiCache Reserved Node Optimization](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-elasticache-reserved-node-optimization)  
+- [Amazon OpenSearch Service Reserved Instance Optimization](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-opensearch-reserved-instance-optimization)  
+- [Amazon RDS Idle DB Instances](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-rds-idle-dbs-instances)  
+- [Amazon Redshift Reserved Node Optimization](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-redshift-reserved-node-optimization)  
+- [Amazon Relational Database Service (RDS) Reserved Instance Optimization](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-rds-reserved-instance-optimization)  
+- [Amazon Route 53 Latency Resource Record Sets](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-route-53-latency-resource-record-sets)  
+- [Amazon S3 Bucket Lifecycle Policy Configured](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-s3-bucket-lifecycle-policy-configured)  
+- [Amazon S3 Incomplete Multipart Upload Abort Configuration](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#s3-incomplete-multipart-upload-abort-config)  
+- [Amazon S3 version-enabled buckets without lifecycle policies configured](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#amazon-s3-version-enabled-buckets-no-lifecycle-policy)  
+- [AWS Lambda Functions with Excessive Timeouts](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#aws-lambda-functions-excessive-timeouts)  
+- [AWS Lambda Functions with High Error Rates](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#aws-lambda-functions-with-high-error-rates)  
+- [AWS Lambda over-provisioned functions for memory size](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#aws-lambda-over-provisioned-functions-memory-size)  
+- [AWS Well-Architected high risk issues for cost optimization](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#well-architected-high-risk-issues-cost-optimization)  
+- [Idle Load Balancers](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#idle-load-balancers)  
+- [Low Utilization Amazon EC2 Instances](https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html#low-utilization-amazon)

@@ -1,0 +1,12 @@
+mkdocs
+pymdown-extensions
+pygments
+git+https://github.com/srymh/MkdocsTagPlugin.git#egg=mdoctag
+mkdocs-redirects
+mkdocs-git-authors-plugin
+mkdocs-material
+mkdocs-glightbox
+mkdocs-git-revision-date-localized-plugin
+mkdocs-video
+mkdocs-minify-plugin
+mkdocs-awesome-pages-plugin

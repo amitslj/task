@@ -1,0 +1,498 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: Code pipeline for CBJ Infrastructure
+Parameters:
+  AppCI:
+    Type: String
+    Default: cbj
+  UpperCaseAppCI:
+    Type: String
+    Default: CBJ
+  SourceS3BucketName:
+    Type: String
+  SourceS3ObjectKey:
+    Type: String
+
+  VpcId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>
+    Default: /cbj/aws-env/VpcId
+  AppEnv:
+    Type: String
+    Default: /cbj/aws-env/AppEnv
+
+## Tags ## 
+  RiskDataClass:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RiskDataClass
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/MaintenanceWindow
+  InternalExternal:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/InternalExternal
+  SLALevel:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/SLALevel
+  ApplicationContactDL:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/AppContactDL
+  RegulatoryControls:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RegulatoryControl
+
+Resources:
+
+## Artifact and Source Buckets for the Pipeline ##
+
+  ArtifactS3Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${AppCI}-artfcts-${AWS::Region}-${AWS::AccountId}
+      AccessControl: Private
+      VersioningConfiguration:
+        Status: Suspended
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+
+  PipelineSrcBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref SourceS3BucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      AccessControl: Private
+      VersioningConfiguration:
+        Status: Enabled
+      Tags:
+        -
+          Key: ApplicationCI
+          Value: !Ref AppCI
+    DeletionPolicy: Delete
+
+## Code Pipeline ##
+
+  DeployPipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      Name: !Sub ${AWS::StackName}-cpl
+      RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+      ArtifactStore:
+        Type: S3
+        Location: !Ref ArtifactS3Bucket
+      Stages:
+        - Name: DefineS3Sources
+          Actions:
+            - Name: InfraCfn
+              ActionTypeId:
+                Category: Source
+                Owner: AWS
+                Provider: S3
+                Version: '1'
+              Configuration:
+                S3Bucket: !Ref PipelineSrcBucket
+                S3ObjectKey: !Sub ${SourceS3ObjectKey}
+              OutputArtifacts:
+                - Name: InfraCfnSource
+              RunOrder: 1
+
+        ## Create Change Sets ##
+
+        - Name: CreateChangeSets
+          Actions:
+
+          - Name: CreateAppSSMChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+            - Name: InfraCfnSource
+            Configuration:
+              ActionMode: CHANGE_SET_REPLACE
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-app-ssm-params
+              ChangeSetName: !Sub ${AWS::StackName}-app-ssm-ChangeSet
+              TemplateConfiguration: !Sub "InfraCfnSource::CodePipelineArtifacts/Parameters/${AppEnv}/application-ssm-params.json"
+              TemplatePath: "InfraCfnSource::CodePipelineArtifacts/CFN/application-ssm-params.yaml"
+            OutputArtifacts:
+              - Name: AppSSMChangeSet
+            RunOrder: 5
+
+          - Name: CreateLambdaResourcesChangeSet # Create the supporting infra for lambdas to use
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+            - Name: InfraCfnSource
+            Configuration:
+              ActionMode: CHANGE_SET_REPLACE
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-lambda-resources
+              ChangeSetName: !Sub ${AWS::StackName}-lambda-resources-ChangeSet
+              TemplatePath: "InfraCfnSource::CodePipelineArtifacts/CFN/lambda-resources.yaml"
+            OutputArtifacts:
+              - Name: LambdaResourcesChangeSet
+            RunOrder: 5
+
+          - Name: CreateEcsChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+            - Name: InfraCfnSource
+            Configuration:
+              ActionMode: CHANGE_SET_REPLACE
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-ecs-cluster
+              ChangeSetName: !Sub ${AWS::StackName}-ECS-Cluster-ChangeSet
+              TemplatePath: "InfraCfnSource::CodePipelineArtifacts/CFN/ecs-cluster-frontend.yaml"
+            OutputArtifacts:
+              - Name: EcsClusterChangeSet
+            RunOrder: 5
+
+          - Name: CreateDynamoChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+            - Name: InfraCfnSource
+            Configuration:
+              ActionMode: CHANGE_SET_REPLACE
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-dynamo
+              ChangeSetName: !Sub ${AWS::StackName}-Dynamo-ChangeSet
+              TemplatePath: "InfraCfnSource::CodePipelineArtifacts/CFN/dynamodb-tables.yaml"
+            OutputArtifacts:
+              - Name: DynamoChangeSet
+            RunOrder: 5
+
+          - Name: CreateSqsChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+            - Name: InfraCfnSource
+            Configuration:
+              ActionMode: CHANGE_SET_REPLACE
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-sqs-queues
+              ChangeSetName: !Sub ${AWS::StackName}-sqs-queues-ChangeSet
+              TemplatePath: "InfraCfnSource::CodePipelineArtifacts/CFN/sqs-queues.yaml"
+            OutputArtifacts:
+              - Name: SQSChangeSet
+            RunOrder: 5
+
+        ## Approval ##
+
+        # - Name: Approve-Deployment
+        #   Actions:
+        #     - Name: Approve-Deployment
+        #       ActionTypeId:
+        #         Category: Approval
+        #         Owner: AWS
+        #         Provider: Manual
+        #         Version: '1'
+        #       RunOrder: 10
+
+        ## Execute Change Sets ##
+
+        - Name: ExecuteChangeSets
+          Actions:
+
+          - Name: ExecuteAppSSMChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+              - Name: AppSSMChangeSet
+            Configuration:
+              ActionMode: CHANGE_SET_EXECUTE
+              ChangeSetName: !Sub ${AWS::StackName}-app-ssm-ChangeSet
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-app-ssm-params
+            RunOrder: 11
+
+          - Name: ExecuteLambdaResourcesChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+              - Name: LambdaResourcesChangeSet
+            Configuration:
+              ActionMode: CHANGE_SET_EXECUTE
+              ChangeSetName: !Sub ${AWS::StackName}-lambda-resources-ChangeSet
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-lambda-resources
+            RunOrder: 11
+
+          - Name: ExecuteEcsClusterChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+              - Name: EcsClusterChangeSet
+            Configuration:
+              ActionMode: CHANGE_SET_EXECUTE
+              ChangeSetName: !Sub ${AWS::StackName}-ECS-Cluster-ChangeSet
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-ecs-cluster
+            RunOrder: 11
+
+          - Name: ExecuteDynamoChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+              - Name: DynamoChangeSet
+            Configuration:
+              ActionMode: CHANGE_SET_EXECUTE
+              ChangeSetName: !Sub ${AWS::StackName}-Dynamo-ChangeSet
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              StackName: !Sub ${AWS::StackName}-dynamo
+            RunOrder: 11
+
+          - Name: ExecuteSQSChangeSet
+            ActionTypeId:
+              Category: Deploy
+              Owner: AWS
+              Provider: CloudFormation
+              Version: '1'
+            InputArtifacts:
+              - Name: SQSChangeSet
+            Configuration:
+              ActionMode: CHANGE_SET_EXECUTE
+              RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/devops-oet-${AppCI}-deploy-cicd-role
+              ChangeSetName: !Sub ${AWS::StackName}-sqs-queues-ChangeSet
+              StackName: !Sub ${AWS::StackName}-sqs-queues
+            RunOrder: 11
+
+## Security Groups ##
+
+  ECSServiceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Dedicated Security Group for ECS Services
+      GroupName: !Sub '${AppCI}-thor-ecs-services-security-group'
+      Tags:
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-ecs-services-security-group'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3000
+          ToPort: 3000
+          CidrIp: 10.0.0.0/8
+      SecurityGroupEgress:
+        - Description: Outbound to anywhere.
+          FromPort: 0
+          ToPort: 65535
+          IpProtocol: tcp
+          CidrIp: 0.0.0.0/0
+
+## IAM Roles ##
+
+  LambdaExecuteRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub devops-oet-${AppCI}-${AppEnv}-thor-LambdaExecuteRole
+      PermissionsBoundary: !Sub arn:aws:iam::${AWS::AccountId}:policy/AppPolicy_${UpperCaseAppCI}
+      AssumeRolePolicyDocument:
+        Statement:
+          -
+            Effect: Allow
+            Principal:
+              Service:
+                - lambda.amazonaws.com
+            Action:
+              - sts:AssumeRole
+      ManagedPolicyArns:
+      - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonS3FullAccess"
+      - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonDynamoDBFullAccess"
+      - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSQSFullAccess"
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+      # Policies:
+      #   - PolicyName: !Sub ${AppCI}-oet-Lambda-Execute-Policy
+      #     PolicyDocument:
+      #       Statement:
+      #         - Sid: ListCloudWatch
+      #           Effect: Allow
+      #           Action:
+      #             - 'logs:CreateLogGroup'
+      #             - 'logs:CreateLogStream'
+      #             - 'logs:PutLogEvents'
+      #           Resource: arn:aws:logs:*:*:*
+      #         - Sid: DynamodbAccess
+      #           Effect: Allow
+      #           Action:
+      #             - 'dynamodb:DescribeTable'
+      #             - 'dynamodb:Query'
+      #             - 'dynamodb:Scan'
+      #             - 'dynamodb:PutItem'
+      #             - 'dynamodb:UpdateItem'
+      #             - 'dynamodb:DeleteItem'
+      #           Resource: !Sub arn:aws:dynamodb:*:${AWS::AccountId}:table/${AppCI}*
+      #         - Sid: SQSAccess
+      #           Effect: Allow
+      #           Action:
+      #             - 'sqs:ChangeMessageVisibility'
+      #             - 'sqs:ChangeMessageVisibilityBatch'
+      #             - 'sqs:CreateQueue'
+      #             - 'sqs:DeleteMessage'
+      #             - 'sqs:DeleteMessageBatch'
+      #             - 'sqs:GetQueueAttributes'
+      #             - 'sqs:GetQueueUrl'
+      #             - 'sqs:ListDeadLetterSourceQueues'
+      #             - 'sqs:ListQueues'
+      #             - 'sqs:ListQueueTags'
+      #             - 'sqs:PurgeQueue'
+      #             - 'sqs:ReceiveMessage'
+      #             - 'sqs:SendMessage'
+      #             - 'sqs:SendMessageBatch'
+      #             - 'sqs:SetQueueAttributes'
+      #             - 'sqs:TagQueue'
+      #             - 'sqs:UntagQueue'
+      #           Resource: !Sub arn:aws:sqs:*:${AWS::AccountId}:*
+      #         - Sid: LambdaAccess
+      #           Effect: Allow
+      #           Action:
+      #             - 'lambda:InvokeAsync'
+      #             - 'lambda:InvokeFunction'
+      #             - 'lambda:ListTags'
+      #             - 'lambda:PutFunctionConcurrency'
+      #             - 'lambda:TagResource'
+      #             - 'lambda:UntagResource'
+      #             - 'lambda:TagResource'
+      #             - 'lambda:TagResource'
+      #             - 'lambda:TagResource'
+      #           Resource: '*'
+      #         - Sid: S3Access
+      #           Effect: Allow
+      #           Action:
+      #             - 's3:DeleteObject'
+      #             - 's3:DeleteObjectTagging'
+      #             - 's3:GetBucketLocation'
+      #             - 's3:GetBucketLogging'
+      #             - 's3:GetMetricsConfiguration'
+      #             - 's3:GetObject'
+      #             - 's3:ListBucket'
+      #             - 's3:PutObject'
+      #           Resource: !Sub arn:aws:s3:::adq*
+      #         - Sid: SecretManagerAccess
+      #           Effect: Allow
+      #           Action:
+      #             - 'secretsmanager:GetSecretValue'
+      #           Resource: !Sub arn:aws:secretsmanager:*:${AWS::AccountId}:secret:${AppCI}*
+      #         - Sid: EC2Access
+      #           Effect: Allow
+      #           Action:
+      #             - 'ec2:CreateNetworkInterface'
+      #             - 'ec2:DescribeNetworkInterfaces'
+      #             - 'ec2:DeleteNetworkInterface'
+      #           Resource: "*"
+
+      #         - Sid: LambdaKMSAccess
+      #           Effect: Allow
+      #           Action:
+      #             - 'kms:Decrypt'
+      #           Resource:
+      #             - !Sub "${AWSS3EncryptionKmsKey}"
+      #             - !Sub "${AWSLambdaEncryptionKmsKey}"
+
+  IAMRoleExecutionRoleEcs:
+      Type: AWS::IAM::Role
+      Properties:
+        RoleName: !Sub 'devops-oet-${AppCI}-${AppEnv}-thor-ecs-execution-role'
+        Policies:
+          - PolicyName: !Sub '-${AppCI}-${AppEnv}-thor-ecs-logs-policy'
+            PolicyDocument:
+              Version: '2012-10-17'
+              Statement:
+                - Effect: Allow
+                  Action:
+                    - logs:CreateLogStream
+                    - logs:PutLogEvents
+                    - logs:CreateLogGroup
+                  Resource: !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:cbj-*'
+        PermissionsBoundary: !Sub 'arn:aws:iam::${AWS::AccountId}:policy/AppPolicy_${AppCI}'
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Sid: statementEcsTrust
+              Effect: Allow
+              Principal:
+                Service: ecs-tasks.amazonaws.com
+              Action: sts:AssumeRole
+
+  IAMRoleTaskRoleEcs:
+      Type: AWS::IAM::Role
+      Properties:
+        RoleName: !Sub 'devops-oet-${AppCI}-${AppEnv}-thor-ecs-task-role'
+        PermissionsBoundary: !Sub 'arn:aws:iam::${AWS::AccountId}:policy/AppPolicy_${AppCI}'
+        AssumeRolePolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+            - Sid: statementEcsTrust
+              Effect: Allow
+              Principal:
+                Service: ecs-tasks.amazonaws.com
+              Action: sts:AssumeRole
+        ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonS3FullAccess"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonDynamoDBFullAccess"
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSQSFullAccess"
+
+## Outputs ##
+Outputs:
+  IAMRoleExecutionRoleEcs:
+    Value: !GetAtt 'IAMRoleExecutionRoleEcs.Arn'
+    Export:
+      Name: thor-ecs-execution-role
+  IAMRoleTaskRoleEcs:
+    Value: !GetAtt 'IAMRoleTaskRoleEcs.Arn'
+    Export:
+      Name: thor-ecs-task-role
+  LambdaExecutionRole:
+    Value: !GetAtt 'LambdaExecuteRole.Arn'
+    Export:
+      Name: thor-lambda-execution-role
+  EcsServiceSecurityGroup:
+    Value: !Ref ECSServiceSecurityGroup
+    Export:
+      Name: thor-ecs-service-security-group

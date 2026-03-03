@@ -1,0 +1,179 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Sets up the front end cluster for Thor application
+Parameters:
+  AppCI:
+    Type: String
+    Default: cbj
+  DnsName:
+    Type: String
+    Default: thor
+
+## VPC Information ##
+  VpcId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::VPC::Id>
+    Default: /cbj/aws-env/VpcId
+  SubnetA:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetA
+  SubnetB:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetB
+  SubnetC:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Subnet::Id>
+    Default: /cbj/aws-env/AppSubnetC
+  AppEnv:
+    Type: String
+    Default: /cbj/aws-env/AppEnv
+
+## Tags ## 
+  RiskDataClass:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RiskDataClass
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/MaintenanceWindow
+  InternalExternal:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/InternalExternal
+  SLALevel:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/SLALevel
+  ApplicationContactDL:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/AppContactDL
+  RegulatoryControls:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RegulatoryControl
+
+Resources:
+  ECSCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub ${AppCI}-thor-cluster
+      Tags:
+        - Key: env
+          Value: !Ref AppEnv
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref RegulatoryControls
+        - Key: SLALevel
+          Value: !Ref SLALevel
+        - Key: RiskDataClass
+          Value: !Ref RiskDataClass
+        - Key: ApplicationContactDL
+          Value: !Ref ApplicationContactDL
+        - Key: MaintenanceWindow
+          Value: !Ref MaintenanceWindow
+        - Key: InternalExternal
+          Value: !Ref InternalExternal
+
+  LoadBalancerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Dedicated Security Group for Load Balancer fronting ECS Cluster
+      GroupName: !Sub '${AppCI}-thor-ecs-load-balancer-security-group'
+      Tags:
+        - Key: Name
+          Value: !Sub '${AppCI}-thor-ecs-load-balancer-security-group'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+      VpcId: !Ref 'VpcId'
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 10.0.0.0/8
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 10.0.0.0/8
+      SecurityGroupEgress:
+        - Description: Outbound to anywhere.
+          FromPort: 0
+          ToPort: 65535
+          IpProtocol: tcp
+          CidrIp: 0.0.0.0/0
+
+  EcsClusterLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      IpAddressType: ipv4
+      Name: !Sub ${AppCI}-ECS-LoadBalancer
+      Scheme: internal
+      SecurityGroups: 
+        - !Ref LoadBalancerSecurityGroup
+      Subnets:
+        - !Ref 'SubnetA'
+        - !Ref 'SubnetB'
+        - !Ref 'SubnetC'
+      Type: application
+      Tags:
+        - Key: ApplicationCI
+          Value: !Ref 'AppCI'
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'
+        - Key: Dns
+          Value: !Ref DnsName
+
+  ElasticLoadBalancingV2ListenerHttp:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      DefaultActions:
+        - Type: fixed-response
+          FixedResponseConfig:
+              ContentType: "text/plain"
+              StatusCode: "404"
+              MessageBody: "Load balancer could not identify valid target group."
+      LoadBalancerArn: !Ref EcsClusterLoadBalancer
+      Port: 80
+      Protocol: HTTP
+
+  # ElasticLoadBalancingV2ListenerHttps:
+  #   Type: AWS::ElasticLoadBalancingV2::Listener
+  #   Properties:
+  #     DefaultActions:
+  #       - Type: fixed-response
+  #         FixedResponseConfig:
+  #             ContentType: "text/plain"
+  #             StatusCode: "404"
+  #             MessageBody: "Load balancer could not identify valid target group."
+  #     LoadBalancerArn: !Ref EcsClusterLoadBalancer
+  #     Port: 443
+  #     Protocol: HTTPS
+
+Outputs:
+  HttpListenerName:
+    Value: !Ref ElasticLoadBalancingV2ListenerHttp
+    Export:
+      Name: thor-elb-http-listener
+  # HttpsListenerName:
+  #   Value: !Ref ElasticLoadBalancingV2ListenerHttps
+  #   Export:
+  #     Name: thor-elb-https-listener
+  ClusterName:
+    Value: !Ref ECSCluster
+    Export:
+      Name: thor-ecs-cluster

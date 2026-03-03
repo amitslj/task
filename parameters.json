@@ -1,0 +1,77 @@
+{
+  "common": {
+    "AppCI": "emw",
+    "Cpu": "4096",
+    "Memory": "8192",
+    "ContainerPort": 8000,
+    "FluentImage": "artifactorycloud.ual.com/v-docker/amazon/aws-for-fluent-bit:2.30.0",
+    "CredentialsParameter": "arn:aws:secretsmanager:us-east-2:022904534727:secret:dql-artifactory-credentials-lower-G1cbX9",
+    "MinCapacity": "1",
+    "MaxCapacity": "2",
+    "PolicyName": "emw-autoscaling",
+    "TargetValue": "80",
+    "ScaleOutCooldown": "180",
+    "ScaleInCooldown": "180",
+    "SchedulingStrategy": "REPLICA",
+    "HealthCheckPort": "80",
+    "HealthCheckProtocol": "HTTP",
+    "DesiredCount": "1",
+    "HealthCheckGracePeriodSeconds": "500",
+    "ServiceDeploymentMinPercentage": "200",
+    "ServiceDeploymentMaxPercentage": "100",
+    "HealthCheckIntervalSeconds": "15",
+    "UnhealthyThresholdCount": "2",
+    "HealthyThresholdCount": "3",
+    "HealthCheckTimeoutSeconds": "60",
+    "TargetGroupProtocol": "HTTP",
+    "ELBStateTimeOutSeconds": "30",
+    "ListenerRoutingRulePath": "/*",
+    "DT_FLAVOR": "musl"
+  },
+  "regions": {
+      "dev": {
+        "us-east-2": {
+              "Region": "us-east-2",
+              "VpcId": "vpc-0d936233d9ef9b741",
+              "Subnet1": "subnet-05a25850a8c6353e0",
+              "Subnet2": "subnet-0739dbecf730e37ed",
+              "Subnet3": "subnet-07a1d3f9a4d4b10bc",
+              "SecurityGroups": "sg-03f0f6984a5d98829",
+              "ListenerArn": "arn:aws:elasticloadbalancing:us-east-2:851725530836:listener/app/emw-LoadBalancer/188d42e2d4ad5573/c26dace0c9bdf187",
+              "ExecutionRoleArn": "arn:aws:iam::851725530836:role/harness-emw-dev-ecs-execution-role-us-east-2",
+              "TaskRoleArn": "arn:aws:iam::851725530836:role/harness-emw-dev-ecs-task-role-us-east-2",
+              "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-2:851725530836:targetgroup/emw-DefaultInternalLB-TG/5fcebdfef3237d50",
+              "TargetGroupName": "emw-DefaultInternalLB-TG"
+            }
+      },
+      "stg": {
+          "us-east-2": {
+              "Region": "us-east-2"
+            }
+          },
+      "prd": {
+        "us-east-2": {
+            "Region": "us-east-2"
+          }  
+      }
+    },
+  "environments": {
+    "dev": {
+      "PYTHON_ENVIRONMENT": "dev"
+    },
+    "stg": {
+      "PYTHON_ENVIRONMENT": "stg"
+    },
+    "prd": {
+      "PYTHON_ENVIRONMENT": "prd"
+    }
+  },
+  "services": {
+    "community-hub": {
+      "ServiceName": "community-hub",
+      "HealthCheckPath": "/health",
+      "ApplicationVolumeMountPath": "/app",
+      "TargetGroupPort": "8080"
+    }
+  }
+}

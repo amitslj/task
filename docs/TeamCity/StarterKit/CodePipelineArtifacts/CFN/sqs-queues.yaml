@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Creates Thor application sqs-queuest and ssm values
+Parameters:
+  AppCI:
+    Type: String
+    Default: cbj
+
+  RiskDataClass:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RiskDataClass
+  MaintenanceWindow:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/MaintenanceWindow
+  InternalExternal:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/InternalExternal
+  SLALevel:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/SLALevel
+  ApplicationContactDL:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/AppContactDL
+  RegulatoryControls:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cbj/tags/RegulatoryControl
+
+Resources:
+  ThorQueuePolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+          - !Ref 'ScatterPlanTriggerSQSQueue'
+      PolicyDocument:
+        Statement: 
+          - Action:
+              - "SQS:SendMessage"
+              - "SQS:ReceiveMessage"
+            Effect: "Allow"
+            Resource: !Ref ScatterPlanTriggerSQSQueue
+            Principal:
+              AWS:
+                - !ImportValue thor-ecs-task-role
+          - Action:
+              - "SQS:SendMessage"
+              - "SQS:ReceiveMessage"
+            Effect: "Allow"
+            Resource: !Ref ScatterPlanTriggerSQSQueue
+            Principal:
+              AWS:
+                - !Sub "${AWS::AccountId}"
+
+  ScatterPlanTriggerSQSQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 14400
+      QueueName: !Sub '${AppCI}-queue'
+      ReceiveMessageWaitTimeSeconds: 20
+      VisibilityTimeout: 60
+      Tags:
+        - Key: Name
+          Value: !Sub '${AppCI}-queue'
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+        - Key: RegulatoryControls
+          Value: !Ref 'RegulatoryControls'
+        - Key: SLALevel
+          Value: !Ref 'SLALevel'
+        - Key: RiskDataClass
+          Value: !Ref 'RiskDataClass'
+        - Key: ApplicationContactDL
+          Value: !Ref 'ApplicationContactDL'
+        - Key: MaintenanceWindow
+          Value: !Ref 'MaintenanceWindow'
+        - Key: InternalExternal
+          Value: !Ref 'InternalExternal'

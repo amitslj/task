@@ -1,0 +1,15 @@
+# CODEOWNERS
+
+## Default CodeOwners for the directories and files - Arun, Vijaya, Jim, Nikhil, Paramesh,Vaibhave and Josiah
+
+* @v123604_ual @v869891_ual @u351165_ual @v750454_ual @v840022_ual @u357086_ual @u344497_ual
+
+## CodeOwners for Terraform and Onprem CD template docs - Reddy Jagadeeswar, Manyike Adaobi , Fasasi Raymond, Atul Jayant, Adesanmi, Nikhil and Jose Manu
+
+docs/CICD-Platform/Templates/CD/Terraform/* @v126425_ual @u392834_ual @u390676_ual @u405420_ual @v127074_ual @v750454_ual @v874171_ual @v123604_ual
+
+docs/CICD-Platform/Templates/CD/OnPrem/* @v126425_ual @u392834_ual @u390676_ual @u405420_ual @v127074_ual @v750454_ual @v874171_ual @v123604_ual
+
+## CodeOwners for Kong: Sai Cherukuri; Nick Dinel; Ahsan Qaisar;
+docs/product-catalog/kong/** @v869384_ual @v167730_ual @v167731_ual @u344497_ual @v123604_ual
+

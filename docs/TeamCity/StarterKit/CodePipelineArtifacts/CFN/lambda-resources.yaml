@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: An example CloudFormation template for Fargate.
+Parameters:
+
+  AppCI: 
+    Type: String
+    Default: cbj
+
+Resources: 
+  LambdaBucket:
+    Type: "AWS::S3::Bucket"
+    Properties: 
+      BucketName: !Sub ${AppCI}-oet-lambdabucket-${AWS::Region}-${AWS::AccountId}
+      AccessControl: Private
+      VersioningConfiguration: 
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: ApplicationCI
+          Value: !Ref AppCI
+
+Outputs:
+  S3BucketName: 
+    Description: The Bucket Name of S3 Bucket that is created above.
+    Value: !Ref LambdaBucket
+    Export:
+      Name: !Sub ${AppCI}-lambda-bucket
+  S3BucketArn:
+    Description: The Arn for S3 Bucket that is created above.
+    Value: !GetAtt LambdaBucket.Arn
+    Export: 
+      Name: !Sub ${AppCI}-lambda-bucket-arn

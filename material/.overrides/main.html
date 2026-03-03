@@ -1,0 +1,26 @@
+{#-
+  This file was automatically generated - do not edit
+-#}
+{% extends "base.html" %}
+{% block extrahead %}
+  <link rel="stylesheet" href="{{ 'assets/stylesheets/custom.f7ec4df2.min.css' | url }}">
+{% endblock %}
+{% block announce %}
+  To report a bug or request for a feature or to provide feedback, please submit a github
+  <a rel="me" href="https://github.com/United-Airlines-Org/community-hub/issues/new/choose">
+    <strong>issue</strong>
+  </a>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'assets/javascripts/custom.13133f3f.min.js' | url }}"></script>
+{% endblock %}
+{% block outdated %}
+  You're not viewing the latest version.
+  <a href="{{ '../' ~ base_url }}"> 
+    <strong>Click here to go to latest.</strong>
+  </a>
+{% endblock %}
+{% block content %}
+  {{ super() }} 
+{% endblock %}
